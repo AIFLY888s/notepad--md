@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>notepad--md · 免费的 Markdown 实时预览编辑器</title>
+<meta name="description" content="notepad--md 是一款完全免费的 Windows 绿色版 Markdown 编辑器：在熟悉的编辑器里写作，一键弹出带 Mermaid 流程图、KaTeX 公式、Vega 图表的实时预览窗口。免安装、无广告、离线可用、自愿打赏。" />
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-soft: #1e293b;
+    --card: #16213b;
+    --border: #2b3a55;
+    --text: #e6edf6;
+    --text-muted: #9aa8bd;
+    --accent: #07c160;
+    --accent-hover: #06ad56;
+    --gold: #fbbf24;
+    --blue: #38bdf8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== Hero ===== */
+  header.hero {
+    padding: 88px 0 64px;
+    text-align: center;
+    background:
+      radial-gradient(1200px 500px at 50% -10%, rgba(7,193,96,.16), transparent 60%),
+      radial-gradient(900px 420px at 85% 10%, rgba(56,189,248,.12), transparent 55%),
+      var(--bg);
+  }
+  .logo-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--text-muted);
+    background: rgba(255,255,255,.03);
+    margin-bottom: 24px;
+    letter-spacing: .5px;
+  }
+  .hero-kicker {
+    display: inline-block;
+    padding: 10px 26px;
+    border-radius: 999px;
+    font-size: clamp(15px, 2.2vw, 18px);
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 26px;
+    color: #fff;
+    background: linear-gradient(90deg, rgba(7,193,96,.22), rgba(56,189,248,.18));
+    border: 1px solid rgba(7,193,96,.5);
+    box-shadow: 0 0 0 1px rgba(7,193,96,.12), 0 8px 28px rgba(7,193,96,.18);
+  }
+  .hero-kicker .kw {
+    margin: 0 3px;
+  }
+  .hero-kicker .kw.free { color: #4ade80; }
+  .hero-kicker .kw.oss { color: #38bdf8; }
+  .hero-kicker .kw.md { color: #fbbf24; }
+  h1 {
+    font-size: clamp(34px, 6vw, 60px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.15;
+  }
+  h1 .pro {
+    background: linear-gradient(90deg, var(--accent), var(--blue));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  h1 .md-hl {
+    display: inline-block;
+    background: linear-gradient(90deg, #fbbf24, #f59e0b, #fbbf24);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 3s linear infinite;
+    text-shadow: 0 0 60px rgba(251,191,36,.25);
+  }
+  @keyframes shine {
+    to { background-position: 200% center; }
+  }
+  .md-pills {
+    margin-top: 24px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .md-pill {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid var(--border);
+    color: #cbd5e1;
+  }
+  .md-pill b { color: var(--gold); font-weight: 600; }
+  .tagline {
+    margin-top: 20px;
+    font-size: clamp(16px, 2.4vw, 20px);
+    color: var(--text-muted);
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .tagline strong { color: var(--text); }
+  .tagline .hl { color: var(--gold); font-weight: 700; }
+  .hero-cta {
+    margin-top: 40px;
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 34px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .12s ease, background .15s ease, box-shadow .15s ease;
+    border: none;
+  }
+  .btn:hover { transform: translateY(-2px); text-decoration: none; }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 8px 30px rgba(7,193,96,.35);
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-ghost {
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.1); }
+
+  .badges {
+    margin-top: 28px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border);
+  }
+
+  /* ===== 通用 section ===== */
+  section { padding: 72px 0; }
+  section.alt { background: var(--bg-soft); }
+  h2 {
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 14px;
+    letter-spacing: -.5px;
+  }
+  .sub {
+    text-align: center;
+    color: var(--text-muted);
+    max-width: 640px;
+    margin: 0 auto 48px;
+    font-size: 16px;
+  }
+
+  /* ===== Markdown 对照演示 ===== */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .demo-pane {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .demo-pane .pane-head {
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    letter-spacing: .5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .demo-pane .pane-head .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot.r { background: #ff5f57; }
+  .dot.y { background: #febc2e; }
+  .dot.g { background: #28c840; }
+  .demo-pane .pane-body {
+    padding: 22px 22px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 14px;
+    line-height: 1.9;
+    color: #d6deeb;
+  }
+  .demo-pane .pane-body.md-src { color: #a8b8cc; }
+  .demo-pane .pane-body.md-src .c { color: #64748b; }
+  .demo-pane .pane-body.md-src .s { color: #7dd3fc; }
+  .demo-pane .pane-body.md-src .kw { color: #c4b5fd; }
+  .demo-pane .pane-body.md-render h1, .demo-pane .pane-body.md-render h2 {
+    font-size: 22px; font-weight: 700; color: var(--text); margin: 4px 0 10px;
+    font-family: inherit;
+  }
+  .demo-pane .pane-body.md-render h2 { font-size: 18px; }
+  .demo-pane .pane-body.md-render strong { color: var(--text); }
+  .demo-pane .pane-body.md-render .task {
+    color: var(--text-muted);
+  }
+  .demo-pane .pane-body.md-render .task.done {
+    text-decoration: line-through;
+    color: #6b7a90;
+  }
+  .demo-pane .pane-body.md-render .code {
+    display: inline-block;
+    background: rgba(56,189,248,.15);
+    color: #7dd3fc;
+    padding: 1px 8px;
+    border-radius: 6px;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 13px;
+  }
+  .demo-arrow {
+    text-align: center;
+    color: var(--gold);
+    font-size: 28px;
+    padding: 8px 0;
+  }
+
+  /* ===== 特性卡片 ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .card .ico {
+    font-size: 28px;
+    margin-bottom: 14px;
+    display: block;
+  }
+  .card h3 { font-size: 18px; margin-bottom: 8px; }
+  .card p { color: var(--text-muted); font-size: 15px; }
+
+  /* ===== 下载区块 ===== */
+  .download-box {
+    max-width: 720px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+  }
+  .download-box .ver {
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+  .download-box h3 { font-size: 24px; margin-bottom: 8px; }
+  .download-box .meta { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; }
+  .download-box .btn { width: 100%; justify-content: center; }
+
+  /* 提取码 */
+  .pwd-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .pwd-label { font-size: 13px; color: var(--text-muted); }
+  .pwd-code {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    padding: 5px 14px;
+    border-radius: 8px;
+    border: 1px dashed var(--border);
+    background: rgba(255,255,255,.06);
+    color: var(--gold);
+  }
+  .pwd-copy {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 5px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color .2s, border-color .2s;
+  }
+  .pwd-copy:hover { color: var(--text); border-color: var(--gold); }
+  .pwd-copy.copied { color: var(--gold); border-color: var(--gold); }
+  .dl-note {
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: left;
+    line-height: 1.8;
+  }
+  .dl-note code {
+    background: rgba(255,255,255,.06);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--text);
+  }
+
+  /* ===== 打赏区块 ===== */
+  .donate-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    max-width: 860px;
+    margin: 0 auto;
+    align-items: center;
+  }
+  .donate-qr {
+    text-align: center;
+    background: #fff;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.35);
+  }
+  .donate-qr img {
+    width: 240px;
+    height: auto;
+    display: block;
+    margin: 0 auto 14px;
+    border-radius: 8px;
+  }
+  .donate-qr .cap { color: #555; font-size: 14px; font-weight: 600; }
+  .donate-text h3 { font-size: 22px; margin-bottom: 14px; }
+  .donate-text p { color: var(--text-muted); margin-bottom: 14px; }
+  .donate-text ul { list-style: none; }
+  .donate-text li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .donate-text li::before { content: "✦"; color: var(--accent); }
+
+  /* ===== 合规 / 开源 ===== */
+  .oss-box {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+  }
+  .oss-box p { color: var(--text-muted); margin-bottom: 14px; }
+  .oss-box h3 { font-size: 18px; margin: 22px 0 8px; }
+  .oss-box h3:first-child { margin-top: 0; }
+  .oss-box ul { margin-left: 20px; color: var(--text-muted); }
+  .oss-box li { margin-bottom: 8px; }
+  .oss-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+
+  /* ===== 使用步骤 ===== */
+  .shot-box {
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45);
+  }
+  .shot-box img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .shot-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 320px;
+    padding: 40px;
+    text-align: center;
+    color: var(--text-muted);
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.015), rgba(255,255,255,.015) 12px, transparent 12px, transparent 24px);
+  }
+  .shot-placeholder .inner { max-width: 480px; }
+  .shot-placeholder .big { font-size: 44px; margin-bottom: 14px; }
+  .shot-placeholder h3 { font-size: 18px; color: var(--text); margin-bottom: 8px; }
+  .shot-placeholder p { font-size: 14px; line-height: 1.8; }
+  .shot-placeholder code {
+    background: rgba(255,255,255,.06);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--gold);
+    font-family: "SFMono-Regular", Consolas, monospace;
+  }
+  .shot-caption {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .steps {
+    max-width: 720px;
+    margin: 0 auto;
+    counter-reset: step;
+  }
+  .step {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 24px;
+    align-items: flex-start;
+  }
+  .step .num {
+    counter-increment: step;
+    width: 40px; height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .step .num::before { content: counter(step); }
+  .step h3 { font-size: 17px; margin-bottom: 4px; }
+  .step p { color: var(--text-muted); font-size: 15px; }
+  .step code {
+    background: rgba(255,255,255,.06);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  footer {
+    padding: 48px 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--text-muted); }
+
+  @media (max-width: 720px) {
+    .donate-grid { grid-template-columns: 1fr; }
+    .demo-grid { grid-template-columns: 1fr; }
+    .btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="hero-kicker">
+      一款<span class="kw free">免费</span>·<span class="kw oss">开源</span>的 <span class="kw md">Markdown 阅读器</span>
+    </span>
+    <h1>写 <span class="md-hl">Markdown</span><br />就像写代码一样顺滑</h1>
+    <p class="tagline">
+      在熟悉的代码编辑器里写 <span class="hl">Markdown</span>，按一下快捷键，就能弹出带
+      <strong>Mermaid 流程图</strong>、<strong>KaTeX 公式</strong>、<strong>Vega 图表</strong>的实时预览窗口。
+    </p>
+
+    <div class="md-pills">
+      <span class="md-pill"><b>#</b> 标题</span>
+      <span class="md-pill"><b>**加粗**</b> 强调</span>
+      <span class="md-pill"><b>- [ ]</b> 任务列表</span>
+      <span class="md-pill"><b>```mermaid</b> 流程图</span>
+      <span class="md-pill"><b>$x^2$</b> 公式</span>
+      <span class="md-pill"><b>| 表格 |</b> 表格</span>
+    </div>
+
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#download">⬇ 免费下载绿色版</a>
+      <a class="btn btn-ghost" href="#donate">☕ 请我喝杯咖啡</a>
+    </div>
+
+    <div class="badges">
+      <span class="badge">✅ 免费开源 · 永久免费</span>
+      <span class="badge">Windows x64</span>
+      <span class="badge">解压即用，不写注册表</span>
+      <span class="badge">无广告 · 无内购 · 无需登录</span>
+      <span class="badge">GPL-3.0 开源</span>
+    </div>
+  </div>
+</header>
+
+<!-- Markdown 对照演示 -->
+<section id="demo">
+  <div class="wrap">
+    <h2>你写的 Markdown，立刻变成这样</h2>
+    <p class="sub">左边是源码，右边是渲染结果 —— 所见即所得，还支持流程图、公式和表格。</p>
+    <div class="demo-grid">
+      <div class="demo-pane">
+        <div class="pane-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>&nbsp; note.md</div>
+        <div class="pane-body md-src">
+<span class="c"># 项目周报</span><br />
+<br />
+<span class="c">## 本周完成</span><br />
+- [x] 登录模块重构<br />
+- [x] <span class="s">`API`</span> 接口联调<br />
+- [ ] 性能压测<br />
+<br />
+<span class="c">## 流程图</span><br />
+<span class="kw">```mermaid</span><br />
+graph LR; A[开始] --&gt; B{判断}<br />
+B --&gt;|是| C[通过]; B --&gt;|否| D[驳回];<br />
+<span class="kw">```</span><br />
+<br />
+<span class="c">## 公式</span><br />
+<span class="s">$$E = mc^2$$</span>
+        </div>
+      </div>
+      <div class="demo-pane">
+        <div class="pane-head"><span class="dot g"></span>&nbsp; 实时预览</div>
+        <div class="pane-body md-render">
+          <h1>项目周报</h1>
+          <h2>本周完成</h2>
+          <div class="task done">☑ 登录模块重构</div>
+          <div class="task done">☑ <span class="code">API</span> 接口联调</div>
+          <div class="task">☐ 性能压测</div>
+          <h2>流程图</h2>
+          <div style="text-align:center;padding:8px 0;color:#7dd3fc;">
+            [开始] → {判断}<br />
+            &nbsp;&nbsp;├─是→ [通过]<br />
+            &nbsp;&nbsp;└─否→ [驳回]
+          </div>
+          <h2>公式</h2>
+          <div style="font-size:18px;text-align:center;padding:4px 0;color:#fbbf24;">E = mc²</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 特性 -->
+<section id="features">
+  <div class="wrap">
+    <h2>它能做什么</h2>
+    <p class="sub">把「写作」和「预览」合二为一，专为经常写文档、记笔记、画流程图的你准备。</p>
+    <div class="grid">
+      <div class="card">
+        <span class="ico">📝</span>
+        <h3>Markdown 实时预览</h3>
+        <p>在编辑器里写，预览窗口即时更新；哪怕还没保存，也能看到当前内容。</p>
+      </div>
+      <div class="card">
+        <span class="ico">📐</span>
+        <h3>Mermaid 流程图 &amp; 时序图</h3>
+        <p>用纯文本画流程图、甘特图、时序图，原生渲染，无需任何插件。</p>
+      </div>
+      <div class="card">
+        <span class="ico">∑</span>
+        <h3>KaTeX 数学公式</h3>
+        <p>行内公式、块级公式完整支持，写论文、记笔记不再抓狂。</p>
+      </div>
+      <div class="card">
+        <span class="ico">📊</span>
+        <h3>Vega-Lite 数据图表</h3>
+        <p>声明式描述即可生成柱状图、折线图等可视化图表。</p>
+      </div>
+      <div class="card">
+        <span class="ico">🗂</span>
+        <h3>目录大纲精确跳转</h3>
+        <p>左侧标题大纲点击即跳，多标签页下也能正确定位到对应章节。</p>
+      </div>
+      <div class="card">
+        <span class="ico">🎨</span>
+        <h3>代码高亮 · 表格 · 任务列表</h3>
+        <p>深浅主题切换、自定义背景，预览体验完整而舒适。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 效果预览 -->
+<section id="screenshot">
+  <div class="wrap">
+    <h2>在 notepad-- 里一键预览</h2>
+    <p class="sub">点菜单「工具 → Open in Markdown View」（或按 Ctrl+Shift+M），预览窗口立即在中央弹出。</p>
+    <div class="shot-box">
+      <img src="assets/open-markdown-menu.png" alt="在 notepad-- 的「工具」菜单中点击 Open in Markdown View" loading="lazy" />
+    </div>
+    <p class="shot-caption">▲ 第一步：打开 Markdown 文件，点菜单「工具 → Open in Markdown View」（或按 Ctrl+Shift+M）</p>
+
+    <div class="shot-box">
+      <img src="assets/open-markdown-demo.png" alt="左侧源码、右侧 Markdown 实时渲染预览，Mermaid 流程图、KaTeX 公式、Vega 图表全部渲染" loading="lazy" />
+    </div>
+    <p class="shot-caption">▲ 第二步：左边源码、右边实时渲染预览，Mermaid 流程图 / KaTeX 公式 / Vega 图表全部即时呈现</p>
+  </div>
+</section>
+
+<!-- 使用步骤 -->
+<section class="alt" id="usage">
+  <div class="wrap">
+    <h2>三步上手</h2>
+    <p class="sub">没有安装向导，没有账号，没有弹窗广告。</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num"></div>
+        <div>
+          <h3>下载并解压</h3>
+          <p>下载绿色版压缩包，解压到任意目录（桌面、U 盘都行）。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num"></div>
+        <div>
+          <h3>双击启动</h3>
+          <p>运行 <code>notepad--md.exe</code>，打开任意 <code>.md</code> 文件。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num"></div>
+        <div>
+          <h3>一键预览</h3>
+          <p>点菜单 <code>工具 → Open in Markdown View</code>，或按 <code>Ctrl+Shift+M</code>。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 下载 -->
+<section id="download">
+  <div class="wrap">
+    <h2>下载绿色版</h2>
+    <p class="sub">免费下载，永久免费。绿色免安装，删掉文件夹就是卸载。</p>
+    <div class="download-box">
+      <div class="ver">最新版本</div>
+      <h3>notepad--md.zip</h3>
+      <div class="meta">Windows x64 · 绿色免安装 · 解压即用</div>
+
+      <div class="pwd-row">
+        <span class="pwd-label">提取码</span>
+        <span class="pwd-code" id="pwdText">siNf</span>
+        <button class="pwd-copy" type="button" id="pwdCopy" aria-label="复制提取码">复制</button>
+      </div>
+
+      <a class="btn btn-primary" href="https://pan.quark.cn/s/4324c961d2cd?pwd=siNf" target="_blank" rel="noopener">
+        ⬇ 前往夸克网盘下载
+      </a>
+
+      <div class="dl-note">
+        <strong>下载说明：</strong><br />
+        · 网盘为「夸克网盘」，如提示需要提取码，填写 <code>siNf</code> 即可（上方可一键复制）。<br />
+        · 没有夸克账号也可通过网页版直接下载，无需注册。<br />
+        · 杀毒软件可能对绿色版 exe 误报，属常见情况，请添加信任或选择「仍要运行」。<br />
+        · 体积偏大的原因：内置了 Chromium 渲染内核，用于原生渲染 Mermaid / KaTeX / Vega。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 打赏 -->
+<section class="alt" id="donate">
+  <div class="wrap">
+    <h2>支持这个项目</h2>
+    <p class="sub">完全免费，也一直会免费。如果它帮到了你，欢迎随手请我喝杯咖啡。</p>
+    <div class="donate-grid">
+      <div class="donate-qr">
+        <img src="assets/qrcode.png" alt="微信赞赏码" />
+        <div class="cap">微信扫码 · 支持作者</div>
+      </div>
+      <div class="donate-text">
+        <h3>打赏是自愿的，不换任何特权</h3>
+        <p>notepad--md 永远免费、开源、无广告。打赏只是告诉我「这个东西有人在用、有用」，这对我继续维护很重要。</p>
+        <ul>
+          <li>不解锁任何功能 —— 现在免费的功能，永远免费</li>
+          <li>不会弹窗强迫 —— 你不支持，体验也不会有任何区别</li>
+          <li>每一份支持，都用于软件的持续维护与改进</li>
+        </ul>
+        <p style="margin-top:18px;">比起打赏，<strong>点个 Star、报个 Bug、分享给需要的人</strong>，同样让我非常开心。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 开源与合规 -->
+<section id="opensource">
+  <div class="wrap">
+    <h2>开源与致谢</h2>
+    <p class="sub">站在巨人肩膀上，也把这份自由传递下去。</p>
+    <div class="oss-box">
+      <h3>关于这个项目</h3>
+      <p>
+        notepad--md 是 <a href="https://github.com/cxasm/notepad--" target="_blank" rel="noopener">notepad--</a>
+        与 <a href="https://github.com/MuLiuSaMa/OpenMD" target="_blank" rel="noopener">OpenMD</a>
+        两个开源项目的整合与移植 —— 把 OpenMD 的 Markdown 渲染前端，装进 notepad-- 这个轻量代码编辑器里。
+      </p>
+
+      <h3>许可证（GPL-3.0）</h3>
+      <p>
+        本项目以 <strong>GPL-3.0</strong> 开源，与两个上游保持一致。你可以自由使用、修改、再分发，但衍生作品须同样以 GPL-3.0 开源，并保留原作者署名。
+      </p>
+
+      <h3>GPL 合规承诺</h3>
+      <ul>
+        <li>完全免费、无广告、无内购，不对任何功能收费或设限</li>
+        <li>发布绿色版二进制的同时，提供完整源码获取途径</li>
+        <li>保留上游 notepad-- 与 OpenMD 的作者署名与许可证文本</li>
+      </ul>
+
+      <h3>源码与反馈</h3>
+      <p>源码仓库、Issue 反馈、Star 入口：</p>
+      <div class="oss-links">
+        <a class="btn btn-ghost" href="https://github.com/AIFLY888s/notepad--md" target="_blank" rel="noopener">查看源码</a>
+        <a class="btn btn-ghost" href="https://github.com/AIFLY888s/notepad--md/issues" target="_blank" rel="noopener">提交 Issue</a>
+        <a class="btn btn-ghost" href="https://github.com/AIFLY888s/notepad--md" target="_blank" rel="noopener">⭐ Star 这个项目</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    notepad--md · 基于 <a href="https://github.com/cxasm/notepad--" target="_blank" rel="noopener">notepad--</a>
+    与 <a href="https://github.com/MuLiuSaMa/OpenMD" target="_blank" rel="noopener">OpenMD</a> · GPL-3.0 开源<br />
+    免费 · 无广告 · 自愿打赏 · 离线可用
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('pwdCopy');
+    var txt = document.getElementById('pwdText');
+    if (!btn || !txt) return;
+
+    function fallbackCopy(s) {
+      var ta = document.createElement('textarea');
+      ta.value = s;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    btn.addEventListener('click', function () {
+      var code = txt.textContent.trim();
+
+      function done() {
+        btn.textContent = '已复制';
+        btn.classList.add('copied');
+        setTimeout(function () {
+          btn.textContent = '复制';
+          btn.classList.remove('copied');
+        }, 1800);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, function () {
+          if (fallbackCopy(code)) done();
+        });
+      } else if (fallbackCopy(code)) {
+        done();
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>
