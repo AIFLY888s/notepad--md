@@ -397,6 +397,43 @@
   }
   .donate-text li::before { content: "✦"; color: var(--accent); }
 
+  /* 微信联系方式 */
+  .contact-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: fit-content;
+    margin: 32px auto 0;
+    padding: 13px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  .contact-ico { font-size: 17px; line-height: 1; }
+  .contact-label { font-size: 14px; color: var(--text-muted); }
+  .contact-id {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    color: var(--gold);
+  }
+  .contact-copy {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color .2s, border-color .2s;
+  }
+  .contact-copy:hover { color: var(--text); border-color: var(--gold); }
+  .contact-copy.copied { color: var(--gold); border-color: var(--gold); }
+
   /* ===== 合规 / 开源 ===== */
   .oss-box {
     max-width: 860px;
@@ -732,6 +769,13 @@ B --&gt;|是| C[通过]; B --&gt;|否| D[驳回];<br />
         <p style="margin-top:18px;">比起打赏，<strong>点个 Star、报个 Bug、分享给需要的人</strong>，同样让我非常开心。</p>
       </div>
     </div>
+
+    <div class="contact-row">
+      <span class="contact-ico">💬</span>
+      <span class="contact-label">有问题或建议？加我微信</span>
+      <span class="contact-id" id="wxId">justfly666888</span>
+      <button class="contact-copy" type="button" id="wxCopy" aria-label="复制微信号">复制</button>
+    </div>
   </div>
 </section>
 
@@ -781,10 +825,6 @@ B --&gt;|是| C[通过]; B --&gt;|否| D[驳回];<br />
 
 <script>
   (function () {
-    var btn = document.getElementById('pwdCopy');
-    var txt = document.getElementById('pwdText');
-    if (!btn || !txt) return;
-
     function fallbackCopy(s) {
       var ta = document.createElement('textarea');
       ta.value = s;
@@ -799,26 +839,36 @@ B --&gt;|是| C[通过]; B --&gt;|否| D[驳回];<br />
       return ok;
     }
 
-    btn.addEventListener('click', function () {
-      var code = txt.textContent.trim();
+    function bindCopy(btnId, textId) {
+      var btn = document.getElementById(btnId);
+      var txt = document.getElementById(textId);
+      if (!btn || !txt) return;
+
+      var original = btn.textContent;
 
       function done() {
         btn.textContent = '已复制';
         btn.classList.add('copied');
         setTimeout(function () {
-          btn.textContent = '复制';
+          btn.textContent = original;
           btn.classList.remove('copied');
         }, 1800);
       }
 
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(done, function () {
-          if (fallbackCopy(code)) done();
-        });
-      } else if (fallbackCopy(code)) {
-        done();
-      }
-    });
+      btn.addEventListener('click', function () {
+        var code = txt.textContent.trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done, function () {
+            if (fallbackCopy(code)) done();
+          });
+        } else if (fallbackCopy(code)) {
+          done();
+        }
+      });
+    }
+
+    bindCopy('pwdCopy', 'pwdText');  // 网盘提取码
+    bindCopy('wxCopy', 'wxId');      // 微信号
   })();
 </script>
 
